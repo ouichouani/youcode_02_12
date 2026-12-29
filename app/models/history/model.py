@@ -1,0 +1,1 @@
+# queries : id, user_id, question, answer, created_at.
