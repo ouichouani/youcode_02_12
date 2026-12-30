@@ -1,4 +1,3 @@
-from langchain_ollama import models
 from app.preprocessing.vector_store import load_chunks
 
 from langchain_core.documents import Document
@@ -25,15 +24,15 @@ Answer:"""
 def get_retreaver(k:int= 4) : 
     """Load ChromaDB and return a Top-K retriever."""
     vector_store = load_chunks()
-    return vector_store.as_retriever(search_kwsgs={'k' : k})
+    return vector_store.as_retriever(search_kwargs={'k' : k})
 
-def doc_format(documensts) :
+def doc_format(documensts:list[Document]) :
     """take the array of documents and return them as one string for the llm"""
     text = "\n\n".join(doc.page_content for doc in documensts)
     return text
 
 def build_rag_chain(k:int = 4 , model_name: str = "llama3.2") :
-    llm = ChatOllama(model_name)
+    llm = ChatOllama(model=model_name , temperature=0)
     retreaver = get_retreaver(k)
     prompt= ChatPromptTemplate.from_template(RAG_PROMPT_TEMPLATE)
 
@@ -47,3 +46,11 @@ def build_rag_chain(k:int = 4 , model_name: str = "llama3.2") :
 def ask_question(questionc , k:int = 4) : 
     chain = build_rag_chain(k=k)
     return chain.invoke(questionc)
+
+
+if __name__ == '__main__' :
+    Q1 = "What are the 4 Rs of irrigation management?"
+    Q2 = "What are the different irrigation systems compared in the guide, and what are their efficiencies?"
+    answer = ask_question(Q1)
+    print(answer)
+    
