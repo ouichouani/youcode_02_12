@@ -1,5 +1,5 @@
 jwtlib
-pwdlib
+pwdlib[argon2]
 dotenv
 pypdf
 chromadb
@@ -10,3 +10,9 @@ langchain-huggingface
 sentence-transformers
 langchain-chroma
 langchain-ollama
+
+fastApi
+SQLAlchemy 
+alembic
+
+psycopg[binary]
