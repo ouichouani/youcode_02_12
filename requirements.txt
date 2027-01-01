@@ -16,3 +16,4 @@ SQLAlchemy
 alembic
 
 psycopg[binary]
+pydantic[email]
