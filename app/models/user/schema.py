@@ -17,7 +17,6 @@ class LoginUserInput(BaseModel) :
 class TokenResponse(BaseModel) : 
     token : str
     token_type : str = "bearer"
-    model_config = ConfigDict(from_attributes=True)
 
 class RegisterResponse(BaseModel):
     user: ResponseUser

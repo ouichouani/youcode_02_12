@@ -4,6 +4,15 @@ from pwdlib import PasswordHash
 from jwt import InvalidTokenError , ExpiredSignatureError
 from datetime import datetime , timedelta , timezone
 from config.setting import Setting 
+from app.models.user.model import User
+
+# imports for the get_current_user function ---------------
+from fastapi.security import HTTPAuthorizationCredentials , HTTPBearer 
+from fastapi import Depends , HTTPException , status
+from app.models.user.repository import UserRepos
+from sqlalchemy.orm import Session
+from config.database import get_session
+# --------------------------------------------------------
 
 JWT_SECRET_KEY = Setting.JWT_SECRET_KEY 
 JWT_HASH_ALGORITHM = Setting.JWT_HASH_ALGORITHM 
@@ -38,3 +47,21 @@ def check_password(passwoed:str , hashed_password:str)-> bool :
 def hash_password(password) :
     """hash the password"""
     return PWD_HACH.hash(password=password)
+
+
+security = HTTPBearer()
+def get_current_user(credentials:HTTPAuthorizationCredentials = Depends(security) , db:Session = Depends(get_session)) -> User :
+    # get the current user based on the token in the Bearer token 
+    token = credentials.credentials
+    try : 
+        payload = decode_token(token=token)
+    except Exception :
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+        )
+
+    user_id = payload.get("sub")
+    user = UserRepos(db).get_by_id(int(user_id))
+    if not user : raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED , detail="invalid token 🥲")
+    return user

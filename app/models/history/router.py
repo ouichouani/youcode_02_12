@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.models.history.repository import HistoryRepo
 from app.models.history.service import HistoryService
 from config.database import get_session
+from app.models.history.schema import HistoryOutput
+from config.security import get_current_user
 
 def get_repo(db:Session = Depends(get_session)) : 
     return HistoryRepo(db)
@@ -18,10 +20,10 @@ def get_service(repo:HistoryRepo=Depends(get_repo)) :
 router = APIRouter(prefix="/history" , tags=["history"])
 
 @router.get("/")
-def me(history:HistoryService = Depends(get_service)) : 
-    ...
+def index_history(history:HistoryService = Depends(get_service) , user = Depends(get_current_user))-> list[HistoryOutput] | None : 
+    return history.index(int(user.id))
 
 @router.get("/{id}")
-def login(history:HistoryService = Depends(get_service)) : 
-    ...
+def show_history(id:int , history:HistoryService = Depends(get_service)) -> HistoryOutput | None : 
+    return history.find(id)
 
